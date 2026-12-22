@@ -55,7 +55,7 @@ public class StarPlatinumEntity extends AbstractStandEntity {
         this.setAnimationState(2);
 
         Player owner = getOwner();
-        if (owner != null && !this.level().isClientSide) {
+        if (owner != null && !this.level().isClientSide()) {
             this.level().playSound(null, owner.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0f, 0.5f);
             if (this.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL, owner.getX(), owner.getY() + 1.0, owner.getZ(), 80, 1.5, 1.5, 1.5, 0.2);
@@ -67,7 +67,7 @@ public class StarPlatinumEntity extends AbstractStandEntity {
     public void tick() {
         super.tick();
         Player owner = getOwner();
-        if (owner == null || this.level().isClientSide) return;
+        if (owner == null || this.level().isClientSide()) return;
 
         if (barrageTicks > 0) {
             barrageTicks--;
@@ -112,3 +112,4 @@ public class StarPlatinumEntity extends AbstractStandEntity {
         return this.getAnimationState() == 2;
     }
 }
+

@@ -26,7 +26,6 @@ public class AerosmithEntity extends AbstractStandEntity {
         float emerge = getEmergeProgress(0);
         float yawRad = owner.yBodyRot * Mth.DEG_TO_RAD;
 
-        // Появляется рядом с игроком (слева на уровне плеча, чуть впереди)
         double hoverY = Math.sin(this.tickCount * 0.18) * 0.12;
         double offsetLeft = -1.25 * emerge;
         double offsetForward = 0.4 * emerge;
@@ -40,16 +39,14 @@ public class AerosmithEntity extends AbstractStandEntity {
         this.setXRot(owner.getXRot());
     }
 
-    // Способность 1 (Клавиша Z): Пулемётная очередь
     public void triggerMachineGun() {
         this.shootingTicks = 30;
         this.setAnimationState(1);
     }
 
-    // Способность 2 (Клавиша X): Сброс бомбы в точку взгляда
     public void triggerBombDrop() {
         Player owner = getOwner();
-        if (owner == null || this.level().isClientSide) return;
+        if (owner == null || this.level().isClientSide()) return;
 
         this.setAnimationState(2);
         Vec3 start = owner.getEyePosition();
@@ -63,7 +60,7 @@ public class AerosmithEntity extends AbstractStandEntity {
     public void tick() {
         super.tick();
         Player owner = getOwner();
-        if (owner == null || this.level().isClientSide) return;
+        if (owner == null || this.level().isClientSide()) return;
 
         if (shootingTicks > 0) {
             shootingTicks--;
@@ -73,7 +70,7 @@ public class AerosmithEntity extends AbstractStandEntity {
                 Vec3 end = start.add(look.scale(30.0));
 
                 AABB searchBox = this.getBoundingBox().expandTowards(look.scale(30.0)).inflate(1.0);
-                EntityHitResult hit = ProjectileUtil.getEntityHitResult(this.level(), this, start, end, searchBox, e -> e instanceof LivingEntity && e != owner);
+                EntityHitResult hit = ProjectileUtil.getEntityHitResult(this, start, end, searchBox, e -> e instanceof LivingEntity && e != owner, 900.0);
 
                 if (hit != null && hit.getEntity() instanceof LivingEntity target) {
                     target.invulnerableTime = 0;
@@ -89,3 +86,4 @@ public class AerosmithEntity extends AbstractStandEntity {
         }
     }
 }
+

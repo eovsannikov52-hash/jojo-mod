@@ -24,7 +24,6 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
-        event.registerCategory(STAND_CATEGORY);
         event.register(SUMMON_KEY);
         event.register(ABILITY_1_KEY);
         event.register(ABILITY_2_KEY);
@@ -43,3 +42,4 @@ public class ClientEvents {
         }
     }
 }
+

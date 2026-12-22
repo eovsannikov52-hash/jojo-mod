@@ -12,12 +12,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-import java.util.Optional;
 import java.util.UUID;
 
 public abstract class AbstractStandEntity extends Entity {
-    private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID =
-            SynchedEntityData.defineId(AbstractStandEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<String> OWNER_UUID =
+            SynchedEntityData.defineId(AbstractStandEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> SUMMON_TICKS =
             SynchedEntityData.defineId(AbstractStandEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DESPAWNING =
@@ -34,20 +33,24 @@ public abstract class AbstractStandEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(OWNER_UUID, Optional.empty());
+        builder.define(OWNER_UUID, "");
         builder.define(SUMMON_TICKS, 0);
         builder.define(DESPAWNING, false);
         builder.define(ANIMATION_STATE, 0);
     }
 
     public void setOwner(Player player) {
-        this.entityData.set(OWNER_UUID, Optional.of(player.getUUID()));
+        this.entityData.set(OWNER_UUID, player.getUUID().toString());
     }
 
     public Player getOwner() {
-        return this.entityData.get(OWNER_UUID)
-                .map(uuid -> this.level().getPlayerByUUID(uuid))
-                .orElse(null);
+        String uuidStr = this.entityData.get(OWNER_UUID);
+        if (uuidStr.isEmpty()) return null;
+        try {
+            return this.level().getPlayerByUUID(UUID.fromString(uuidStr));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     public void startDespawn() {
@@ -111,3 +114,4 @@ public abstract class AbstractStandEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {}
 }
+
