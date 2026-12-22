@@ -8,6 +8,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.SimpleChannel;
@@ -29,7 +30,7 @@ public class StandNetwork {
     }
 
     public static class StandActionPacket {
-        private final int actionId; // 0 = Призыв/Отзыв (R), 1 = Атака (Z), 2 = Спецспособность (X)
+        private final int actionId;
 
         public StandActionPacket(int actionId) {
             this.actionId = actionId;
@@ -43,7 +44,7 @@ public class StandNetwork {
             buf.writeInt(this.actionId);
         }
 
-        public static void handle(StandActionPacket msg, net.minecraftforge.event.network.CustomPayloadEvent.Context ctx) {
+        public static void handle(StandActionPacket msg, CustomPayloadEvent.Context ctx) {
             ServerPlayer player = ctx.getSender();
             if (player == null) return;
 
@@ -52,11 +53,10 @@ public class StandNetwork {
             AbstractStandEntity activeStand = stands.isEmpty() ? null : stands.get(0);
 
             if (msg.actionId == 0) {
-                // Призыв или отзыв стенда
                 if (activeStand != null) {
                     activeStand.startDespawn();
                 } else {
-                    String standType = player.getPersistentData().getString("jojo_stand");
+                    String standType = player.getPersistentData().getString("jojo_stand").orElse("");
                     if (standType.equals("star_platinum")) {
                         StarPlatinumEntity sp = new StarPlatinumEntity(JoJoStandsMod.STAR_PLATINUM.get(), player.level());
                         sp.setOwner(player);

@@ -4,6 +4,7 @@ import com.jojo.stands.JoJoStandsMod;
 import com.jojo.stands.network.StandNetwork;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -14,12 +15,16 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = JoJoStandsMod.MODID, value = Dist.CLIENT)
 public class ClientEvents {
-    public static final KeyMapping SUMMON_KEY = new KeyMapping("key.jojostands.summon", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.jojostands");
-    public static final KeyMapping ABILITY_1_KEY = new KeyMapping("key.jojostands.ability1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.jojostands");
-    public static final KeyMapping ABILITY_2_KEY = new KeyMapping("key.jojostands.ability2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "category.jojostands");
+    public static final KeyMapping.Category STAND_CATEGORY = KeyMapping.Category.register(
+            ResourceLocation.fromNamespaceAndPath(JoJoStandsMod.MODID, "stands"));
+
+    public static final KeyMapping SUMMON_KEY = new KeyMapping("key.jojostands.summon", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, STAND_CATEGORY);
+    public static final KeyMapping ABILITY_1_KEY = new KeyMapping("key.jojostands.ability1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, STAND_CATEGORY);
+    public static final KeyMapping ABILITY_2_KEY = new KeyMapping("key.jojostands.ability2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, STAND_CATEGORY);
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.registerCategory(STAND_CATEGORY);
         event.register(SUMMON_KEY);
         event.register(ABILITY_1_KEY);
         event.register(ABILITY_2_KEY);

@@ -1,14 +1,16 @@
 package com.jojo.stands.entity;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -23,7 +25,6 @@ public abstract class AbstractStandEntity extends Entity {
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(AbstractStandEntity.class, EntityDataSerializers.INT);
 
-    // 130 тиков = 6.5 секунд на полное проявление
     public static final int MAX_SUMMON_TICKS = 130;
 
     public AbstractStandEntity(EntityType<?> type, Level level) {
@@ -36,7 +37,7 @@ public abstract class AbstractStandEntity extends Entity {
         builder.define(OWNER_UUID, Optional.empty());
         builder.define(SUMMON_TICKS, 0);
         builder.define(DESPAWNING, false);
-        builder.define(ANIMATION_STATE, 0); // 0 = покой/ходьба, 1 = шквал ударов, 2 = спецспособность (Таймстоп/Бомба)
+        builder.define(ANIMATION_STATE, 0);
     }
 
     public void setOwner(Player player) {
@@ -61,7 +62,6 @@ public abstract class AbstractStandEntity extends Entity {
         return this.entityData.get(ANIMATION_STATE);
     }
 
-    // Возвращает прозрачность от 0.0 (невидим) до 0.85 (чёткий силуэт с лёгкой призрачностью)
     public float getStandAlpha(float partialTick) {
         int ticks = this.entityData.get(SUMMON_TICKS);
         boolean despawning = this.entityData.get(DESPAWNING);
@@ -69,11 +69,10 @@ public abstract class AbstractStandEntity extends Entity {
         return Math.max(0.0f, progress * 0.85f);
     }
 
-    // Коэффициент вылета из тела игрока (от 0.0 внутри груди до 1.0 на боевой позиции)
     public float getEmergeProgress(float partialTick) {
         int ticks = this.entityData.get(SUMMON_TICKS);
-        float raw = Math.min(1.0f, (ticks + partialTick) / 40.0f); // Вылетает за первые 2 секунды, затем допроявляется
-        return 1.0f - (float) Math.pow(1.0f - raw, 3); // Плавное замедление (Ease-Out Cubic)
+        float raw = Math.min(1.0f, (ticks + partialTick) / 40.0f);
+        return 1.0f - (float) Math.pow(1.0f - raw, 3);
     }
 
     @Override
@@ -81,15 +80,15 @@ public abstract class AbstractStandEntity extends Entity {
         super.tick();
         Player owner = getOwner();
         if (owner == null || !owner.isAlive()) {
-            if (!this.level().isClientSide) this.discard();
+            if (!this.level().isClientSide()) this.discard();
             return;
         }
 
         int currentTicks = this.entityData.get(SUMMON_TICKS);
         if (this.entityData.get(DESPAWNING)) {
             if (currentTicks > 0) {
-                this.entityData.set(SUMMON_TICKS, Math.max(0, currentTicks - 4)); // Отзыв быстрее призыва
-            } else if (!this.level().isClientSide) {
+                this.entityData.set(SUMMON_TICKS, Math.max(0, currentTicks - 4));
+            } else if (!this.level().isClientSide()) {
                 this.discard();
             }
         } else if (currentTicks < MAX_SUMMON_TICKS) {
@@ -102,8 +101,13 @@ public abstract class AbstractStandEntity extends Entity {
     protected abstract void updatePositionRelativeToOwner(Player owner);
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {}
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {}
+    protected void readAdditionalSaveData(ValueInput input) {}
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {}
 }
