@@ -7,7 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
@@ -18,19 +18,15 @@ public class ClientEvents {
     public static final KeyMapping ABILITY_1_KEY = new KeyMapping("key.jojostands.ability1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "category.jojostands");
     public static final KeyMapping ABILITY_2_KEY = new KeyMapping("key.jojostands.ability2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "category.jojostands");
 
-    @Mod.EventBusSubscriber(modid = JoJoStandsMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-    public static class ModClientBus {
-        @SubscribeEvent
-        public static void registerKeys(RegisterKeyMappingsEvent event) {
-            event.register(SUMMON_KEY);
-            event.register(ABILITY_1_KEY);
-            event.register(ABILITY_2_KEY);
-        }
+    @SubscribeEvent
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(SUMMON_KEY);
+        event.register(ABILITY_1_KEY);
+        event.register(ABILITY_2_KEY);
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void onClientTick(TickEvent.ClientTickEvent.Post event) {
         while (SUMMON_KEY.consumeClick()) {
             StandNetwork.CHANNEL.send(new StandNetwork.StandActionPacket(0), PacketDistributor.SERVER.noArg());
         }
