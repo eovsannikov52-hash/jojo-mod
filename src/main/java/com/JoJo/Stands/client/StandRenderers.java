@@ -24,12 +24,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RenderGuiLayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = JoJoStandsMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid = JoJoStandsMod.MODID, value = Dist.CLIENT)
 public class StandRenderers {
     private static ResourceLocation SP_TEXTURE;
     private static ResourceLocation AERO_TEXTURE;
@@ -138,28 +138,25 @@ public class StandRenderers {
         }
     }
 
-    @Mod.EventBusSubscriber(modid = JoJoStandsMod.MODID, value = Dist.CLIENT)
-    public static class TimeStopOverlay {
-        @SubscribeEvent
-        public static void onRenderGui(RenderGuiLayerEvent.Post event) {
-            Minecraft mc = Minecraft.getInstance();
-            Player player = mc.player;
-            if (player == null || mc.level == null) return;
+    @SubscribeEvent
+    public static void onRenderGui(RenderGuiLayerEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || mc.level == null) return;
 
-            AABB area = player.getBoundingBox().inflate(30.0);
-            List<StarPlatinumEntity> spList = mc.level.getEntitiesOfClass(StarPlatinumEntity.class, area, StarPlatinumEntity::isTimeStopped);
+        AABB area = player.getBoundingBox().inflate(30.0);
+        List<StarPlatinumEntity> spList = mc.level.getEntitiesOfClass(StarPlatinumEntity.class, area, StarPlatinumEntity::isTimeStopped);
 
-            if (!spList.isEmpty()) {
-                GuiGraphics gui = event.getGuiGraphics();
-                int width = mc.getWindow().getGuiScaledWidth();
-                int height = mc.getWindow().getGuiScaledHeight();
+        if (!spList.isEmpty()) {
+            GuiGraphics gui = event.getGuiGraphics();
+            int width = mc.getWindow().getGuiScaledWidth();
+            int height = mc.getWindow().getGuiScaledHeight();
 
-                RenderSystem.enableBlend();
-                gui.fill(0, 0, width, height, 0x452A1B3D);
-                gui.fill(0, 0, width, 18, 0x7010081C);
-                gui.fill(0, height - 18, width, height, 0x7010081C);
-                RenderSystem.disableBlend();
-            }
+            RenderSystem.enableBlend();
+            gui.fill(0, 0, width, height, 0x452A1B3D);
+            gui.fill(0, 0, width, 18, 0x7010081C);
+            gui.fill(0, height - 18, width, height, 0x7010081C);
+            RenderSystem.disableBlend();
         }
     }
 }
